@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const emails = await getCollection('emails');
+  return emails.flatMap((email) =>
+    email.data.links.map((url, index) => ({
+      params: { email_id: email.data.email_id, link_id: `h${index}` },
+      props: { url },
+    }))
+  );
+}
+
+const { email_id, link_id } = Astro.params;
+const { url } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirect — {email_id}/{link_id}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 600px; margin: 4rem auto; padding: 0 1rem; }
+      .label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #888; margin-bottom: 0.5rem; }
+      .url { word-break: break-all; font-size: 1rem; }
+      .url a { color: #0070f3; }
+    </style>
+  </head>
+  <body>
+    <p class="label">Would redirect to</p>
+    <p class="url"><a href={url}>{url}</a></p>
+  </body>
+</html>
