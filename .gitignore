@@ -1,5 +1,6 @@
-# Beehiiv CSV file
-src/emails/posts.csv
+# Emails from Beehiiv CSV or received EML files
+src/emails/beehiiv/posts.csv
+src/emails/received
 
 # build output
 dist/
