@@ -21,9 +21,12 @@ const sorted = emails.sort(
       a { color: #0070f3; text-decoration: none; }
       a:hover { text-decoration: underline; }
       .status { font-size: 0.75rem; background: #d1fae5; color: #065f46; padding: 0.15rem 0.4rem; border-radius: 4px; }
+      .sync-good { background-color: #a8dfa8; }
+      .sync-bad { background-color: #dd9b86; }
     </style>
   </head>
   <body>
+    <nav style="margin-bottom:1.5rem;"><a href="/dev/tracking">Tracking emails &rarr;</a></nav>
     <h1>Emails ({sorted.length})</h1>
     <table>
       <thead>

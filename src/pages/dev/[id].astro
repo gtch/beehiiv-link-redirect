@@ -55,8 +55,8 @@ const { data } = email;
     <dl>
       <dt>ID</dt>
       <dd>{id}</dd>
-      <dt>Email ID</dt>
-      <dd>{data.email_id}</dd>
+      <dt>Date</dt>
+      <dd>{data.created_at ?? '—'}</dd>
       <dt>Subject line</dt>
       <dd>{data.email_subject_line || '—'}</dd>
       <dt>Preview text</dt>
@@ -80,7 +80,6 @@ const { data } = email;
       {data.links.map((link, index) => (
         <li value={index}>
           <a href={link} target="_blank" rel="noopener">{link}</a>
-          <a href={`/redirect/${data.email_id}/h${index}`} target="_blank" rel="noopener" class="redirect">Redirect</a>
         </li>
       ))}
     </ol>
