@@ -1,3 +1,6 @@
+# Beehiiv CSV file
+src/emails/posts.csv
+
 # build output
 dist/
 # generated types
