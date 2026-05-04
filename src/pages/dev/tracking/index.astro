@@ -32,6 +32,7 @@ const sorted = emails.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
         <tr>
           <th>Email ID</th>
           <th>Subject</th>
+          <th>UUID</th>
           <th>Date</th>
           <th>Links</th>
         </tr>
@@ -41,6 +42,7 @@ const sorted = emails.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
           <tr>
             <td><a href={`/dev/tracking/${email.id}`}>{email.id}</a></td>
             <td>{email.data.subject || email.id}</td>
+            <td>{email.data.email_id || email.id}</td>
             <td>{email.data.date.toISOString().slice(0, 10)}</td>
             <td class="count">{email.data.links.length}</td>
           </tr>

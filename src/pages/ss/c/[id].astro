@@ -1,0 +1,14 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const redirects = await getCollection('redirects');
+  return redirects.map((r) => ({ params: { id: r.id } }));
+}
+
+const { id } = Astro.params;
+const redirect = await getEntry('redirects', id);
+if (!redirect) return Astro.redirect('/');
+
+return Astro.redirect(encodeURI(redirect.data.destination_url), 301);
+---

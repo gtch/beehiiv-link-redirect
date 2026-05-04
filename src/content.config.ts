@@ -66,14 +66,6 @@ function parseHeaders(headerSection: string): Record<string, string> {
   return headers;
 }
 
-function emailIdFromLinks(links: string[]): string | undefined {
-  try {
-    if (links.length > 0) {
-      const segments = new URL(links[0]).pathname.split('/').filter(Boolean);
-      return segments[3];
-    }
-  } catch { /* invalid URL */ }
-}
 
 type HtmlLink = { href: string; text: string };
 type MdLink = { url: string; text: string };
@@ -209,8 +201,10 @@ const tracking = defineCollection({
     const csv = readFileSync(resolve('./src/emails/posts.csv'), 'utf-8');
     const { data } = Papa.parse<Record<string, string>>(csv, { header: true, skipEmptyLines: true });
     const subjectToLinks = new Map<string, string[]>();
+    const subjectToId = new Map<string, string>();
     for (const row of data) {
       subjectToLinks.set(row.email_subject_line, extractLinks(row.content_html));
+      subjectToId.set(row.email_subject_line, row.id);
     }
 
     const dir = resolve('./src/emails/tracking-email');
@@ -222,7 +216,7 @@ const tracking = defineCollection({
           readFileSync(resolve(dir, filename), 'utf-8'),
           subjectToLinks,
         );
-        return { id, date, subject, html_links, markdown_links, links, email_id: emailIdFromLinks(html_links) };
+        return { id, date, subject, html_links, markdown_links, links, email_id: subjectToId.get(subject) };
       });
   },
   schema: z.object({
@@ -236,4 +230,46 @@ const tracking = defineCollection({
   }),
 });
 
-export const collections = { emails, tracking };
+function idFromTrackingUrl(url: string): string | undefined {
+  try {
+    const segments = new URL(url).pathname.split('/').filter(Boolean);
+    return segments[2] ?? undefined;
+  } catch { /* invalid URL */ }
+}
+
+const redirects = defineCollection({
+  loader: () => {
+    const csv = readFileSync(resolve('./src/emails/posts.csv'), 'utf-8');
+    const { data } = Papa.parse<Record<string, string>>(csv, { header: true, skipEmptyLines: true });
+    const subjectToLinks = new Map<string, string[]>();
+    const subjectToId = new Map<string, string>();
+    for (const row of data) {
+      subjectToLinks.set(row.email_subject_line, extractLinks(row.content_html));
+      subjectToId.set(row.email_subject_line, row.id);
+    }
+
+    const dir = resolve('./src/emails/tracking-email');
+    const items: Array<{ id: string; tracking_url: string; destination_url: string; email_id: string | undefined }> = [];
+    for (const filename of readdirSync(dir).filter((f) => f.endsWith('.eml'))) {
+      const { subject, links } = parseEml(readFileSync(resolve(dir, filename), 'utf-8'), subjectToLinks);
+      const email_id = subjectToId.get(subject);
+      for (const [tracking_url, destination_url] of links) {
+        if (!destination_url) continue;
+        const rawId = idFromTrackingUrl(tracking_url);
+        if (rawId) {
+          const id = rawId.slice(0, 255);
+          items.push({ id, tracking_url, destination_url, email_id });
+        }
+      }
+    }
+    return items;
+  },
+  schema: z.object({
+    id: z.string(),
+    tracking_url: z.string(),
+    destination_url: z.string(),
+    email_id: z.string().optional(),
+  }),
+});
+
+export const collections = { emails, tracking, redirects };

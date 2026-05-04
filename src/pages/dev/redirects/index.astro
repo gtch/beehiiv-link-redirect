@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+
+const redirects = await getCollection('redirects');
+const sorted = redirects.sort((a, b) => a.id.localeCompare(b.id));
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dev — Redirects</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+      nav { margin-bottom: 1.5rem; }
+      nav a { color: #0070f3; text-decoration: none; }
+      nav a:hover { text-decoration: underline; }
+      h1 { margin-bottom: 1.5rem; }
+      a { color: #0070f3; text-decoration: none; word-break: break-all; }
+      a:hover { text-decoration: underline; }
+      .list { list-style: none; padding: 0; margin: 0; }
+      .item { padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+      .id { font-size: 0.75rem; color: #aaa; margin-bottom: 0.25rem; }
+      .email-id { color: #888; }
+      .label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #bbb; margin-right: 0.4rem; }
+      .url { font-size: 0.875rem; display: block; margin-top: 0.2rem; }
+    </style>
+  </head>
+  <body>
+    <nav><a href="/dev">&larr; Emails</a></nav>
+    <h1>Redirects ({sorted.length})</h1>
+    <ul class="list">
+      {sorted.map((r) => (
+        <li class="item">
+          <div class="id">{r.id}</div>
+          <div class="label">Email ID</div>
+          <div>{r.data.email_id}</div>
+          <div class="label">Tracking</div>
+          <div><a class="url" href={r.data.tracking_url} target="_blank" rel="noopener">{r.data.tracking_url}</a></div>
+          <div class="label">Destination</div>
+          <div><a class="url" href={r.data.destination_url} target="_blank" rel="noopener">{r.data.destination_url}</a></div>
+        </li>
+      ))}
+    </ul>
+  </body>
+</html>
