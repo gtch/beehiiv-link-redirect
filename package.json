@@ -1,5 +1,8 @@
 {
   "name": "beehiiv-link-redirect",
+  "description": "Generates a static website to replace a Beehiiv tracking links site on a custom domain",
+  "author": "Charles Gutjahr <beehiiv-link-redirect@gtch.au>",
+  "license": "MIT",
   "type": "module",
   "version": "0.0.1",
   "engines": {
